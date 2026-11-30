@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { EXP_PER_LEVEL, FEED_HP, HP_MAX, MAX_LEVEL, STAGES } from '../rules.js'
 import { diffDays } from '../exp.js'
 import { TYPE_INFO } from '../petSprites.js'
@@ -16,6 +16,16 @@ const MOOD_TEXT = {
   SICK: '아파요 · 커밋하면 나아요',
 }
 
+const TIP_CHANGE_MS = 30 * 60 * 1000 // 팁 바뀌는 간격 (30분)
+
+// 지금 번호(current)와 다른 번호를 랜덤으로 (팁이 1개면 0)
+function randomTipIndex(length, current = -1) {
+  if (length <= 1) return 0
+  let next = current
+  while (next === current) next = Math.floor(Math.random() * length)
+  return next
+}
+
 function lastFedLabel(lastFedDate, today) {
   if (!lastFedDate) return '아직 안 줬어요'
   const d = diffDays(lastFedDate, today)
@@ -28,6 +38,16 @@ export default function PetCard() {
   const { pet, shownStage, mood, today, feed, canFeedToday, debug } = usePet()
   const [renaming, setRenaming] = useState(false)
   const [fedPop, setFedPop] = useState(0)
+
+  // 말풍선 팁: 처음엔 랜덤, 30분마다 다른 팁으로, 말풍선을 누르면 바로 다음 팁
+  const typeInfo = TYPE_INFO[pet?.type] ?? TYPE_INFO.c
+  const tips = typeInfo.tips ?? [typeInfo.tip]
+  const [tipIndex, setTipIndex] = useState(() => randomTipIndex(tips.length))
+  useEffect(() => {
+    const id = setInterval(() => setTipIndex((i) => randomTipIndex(tips.length, i)), TIP_CHANGE_MS)
+    return () => clearInterval(id)
+  }, [tips.length])
+  const nextTip = () => setTipIndex((i) => randomTipIndex(tips.length, i))
 
   if (!pet) {
     return (
@@ -78,10 +98,10 @@ export default function PetCard() {
         <span className={s.stageLabel}>{stageLabel}</span>
         {/* 말풍선 + 펫을 한 묶음으로: 펫 크기가 바뀌어도 말풍선이 항상 머리 위에 붙음 */}
         <div className={s.petWrap}>
-          <p className={s.bubble}>
+          <button type="button" className={s.bubble} onClick={nextTip} title="눌러서 다른 팁 보기">
             <b className={s.tipLabel}>{info.label} TIP</b>
-            {info.tip}
-          </p>
+            {tips[tipIndex] ?? info.tip}
+          </button>
           <PetSprite type={pet.type} stage={shownStage} mood={mood} size={13} title={`${pet.name} (${mood})`} />
         </div>
       </div>
