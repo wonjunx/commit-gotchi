@@ -76,8 +76,14 @@ export default function PetCard() {
 
       <div className={s.stage}>
         <span className={s.stageLabel}>{stageLabel}</span>
-        <span className={s.bubble}>{info.tip}</span>
-        <PetSprite type={pet.type} stage={shownStage} mood={mood} size={13} title={`${pet.name} (${mood})`} />
+        {/* 말풍선 + 펫을 한 묶음으로: 펫 크기가 바뀌어도 말풍선이 항상 머리 위에 붙음 */}
+        <div className={s.petWrap}>
+          <p className={s.bubble}>
+            <b className={s.tipLabel}>{info.label} TIP</b>
+            {info.tip}
+          </p>
+          <PetSprite type={pet.type} stage={shownStage} mood={mood} size={13} title={`${pet.name} (${mood})`} />
+        </div>
       </div>
       <p className={s.caption}>{MOOD_TEXT[mood]}</p>
 

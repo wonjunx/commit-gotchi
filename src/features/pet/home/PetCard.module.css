@@ -56,11 +56,47 @@
   background-size: 24px 24px; opacity: 0.25;
 }
 .stageLabel { position: absolute; left: 12px; top: 10px; font-family: var(--_mono); font-size: 10px; color: var(--_muted); letter-spacing: 0.5px; }
+/* 말풍선 + 펫 묶음 (stage 가운데) */
+.petWrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+/* 펫 머리 위 픽셀 말풍선
+   - 테두리를 box-shadow 4개로 그려서 모서리가 각진 픽셀 모양 (모서리 1칸이 비어 보임)
+   - 꼬리도 3px 픽셀 6개를 계단 모양으로 쌓음
+   - --px 하나로 픽셀 크기 조절 */
 .bubble {
-  position: absolute; right: 12px; top: 12px; max-width: 72%;
-  padding: 9px 14px; border: 1px solid var(--_line); border-radius: 6px; background: var(--_bg);
-  font-size: 14px; color: var(--_text); line-height: 1.45;
+  --px: 3px;
+  position: relative; max-width: 340px; margin: 0 0 20px;
+  padding: 10px 16px 11px;
+  background: var(--_bg);
+  font-size: 13px; color: var(--_text); line-height: 1.5; text-align: left;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--_green),     /* 위 */
+    0 var(--px) 0 0 var(--_green),                /* 아래 */
+    calc(var(--px) * -1) 0 0 0 var(--_green),     /* 왼쪽 */
+    var(--px) 0 0 0 var(--_green);                /* 오른쪽 */
+  animation: float 1.8s steps(2) infinite;        /* 살짝 둥둥 */
 }
+/* 꼬리: 가운데 아래로 계단 4줄 (위에서부터 4·3·2·1칸) */
+.bubble::after {
+  --t: 4px;
+  content: ''; position: absolute;
+  left: calc(50% - var(--t) * 2); top: calc(100% + var(--px));
+  width: var(--t); height: var(--t);
+  background: var(--_green);
+  box-shadow:
+    var(--t) 0 0 0 var(--_green), calc(var(--t) * 2) 0 0 0 var(--_green), calc(var(--t) * 3) 0 0 0 var(--_green),
+    0 var(--t) 0 0 var(--_green), var(--t) var(--t) 0 0 var(--_green), calc(var(--t) * 2) var(--t) 0 0 var(--_green),
+    0 calc(var(--t) * 2) 0 0 var(--_green), var(--t) calc(var(--t) * 2) 0 0 var(--_green),
+    0 calc(var(--t) * 3) 0 0 var(--_green);
+}
+.tipLabel {
+  display: block; margin-bottom: 3px;
+  font-family: var(--_mono); font-size: 10px; font-weight: 800; letter-spacing: 0.5px;
+  color: var(--_green);
+}
+@keyframes float { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .bubble { animation: none; } }
+
 .caption { margin: 0 0 18px; font-size: 14px; color: var(--_sub); }
 
 .barHead { display: flex; justify-content: space-between; font-family: var(--_mono); font-size: 12px; margin-bottom: 8px; }
