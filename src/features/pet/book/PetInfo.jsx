@@ -27,7 +27,7 @@ function longestRun(cells) {
 }
 
 // P-02 펫 정보
-export default function PetInfo({ onBack }) {
+export default function PetInfo({ onBack, view }) {
   const { pet, shownStage, mood, today } = usePet()
   const githubId = loadData(STORAGE_KEYS.USER, {})?.githubId || ''
   const { totalCount } = useGithubStatus(githubId)
@@ -51,13 +51,16 @@ export default function PetInfo({ onBack }) {
 
   return (
     <div className={s.page}>
+      {!view && (
       <div className={s.crumb}>
         <button type="button" className={s.crumbLink} onClick={onBack}>PET BOOK</button>
         <span aria-hidden="true">›</span>
         <h1>{pet.name} 정보</h1>
       </div>
+      )}
 
-      <div className={s.layout}>
+      <div className={view === 'log' ? undefined : s.layout}>
+        {view !== 'log' && (
         <section className={s.panel}>
           <div className={s.profileTop}>{TYPE_INFO[pet.type].label} TYPE · STAGE {stageIdx} / {STAGES.length - 1}</div>
           <div className={s.profileArt}>
@@ -72,8 +75,10 @@ export default function PetInfo({ onBack }) {
             <div className={s.barFoot}><span>Lv.{pet.level}</span><span>Lv.{MAX_LEVEL}</span></div>
           </div>
         </section>
+        )}
 
         <div>
+          {view !== 'log' && (
           <div className={s.stats}>
             {stats.map(([label, value, unit]) => (
               <div key={label} className={s.stat}>
@@ -82,6 +87,8 @@ export default function PetInfo({ onBack }) {
               </div>
             ))}
           </div>
+          )}
+          {view !== 'info' && (
           <section className={s.panel}>
             <h2 className={s.logTitle}>GROWTH LOG</h2>
             <ul className={s.log}>
@@ -97,6 +104,7 @@ export default function PetInfo({ onBack }) {
               })}
             </ul>
           </section>
+          )}
         </div>
       </div>
     </div>
