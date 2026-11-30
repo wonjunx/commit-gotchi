@@ -77,13 +77,21 @@ function Ranking() {
   const myLevel = pet?.level ?? 1;
   const myStreak = cal?.streak ?? 0;
 
-  const list = DEMO_RANKINGS[period];
+  const demo = DEMO_RANKINGS[period];
+  const me = { handle: githubId, streak: myStreak, exp: myExp, level: myLevel, isMe: true };
+
+  // 더미 랭킹 + 나 → EXP 높은 순으로 정렬해서 순위 다시 매기기
+  const merged = [...demo, me]
+    .sort((a, b) => b.exp - a.exp)
+    .map((item, i) => ({ ...item, rank: i + 1 }));
+
+  const list = merged.slice(0, demo.length);
   const topThree = list.slice(0, 3);
   const restList = list.slice(3);
 
-  const higherCount = list.filter((item) => item.exp > myExp).length;
+  const higherCount = demo.filter((item) => item.exp >= myExp).length;
   const myRank =
-    higherCount < list.length
+    higherCount < demo.length
       ? higherCount + 1
       : Math.max(8, 23 - Math.floor(myExp / 40));
 
@@ -123,7 +131,7 @@ function Ranking() {
         {topThree.map((item) => (
           <article
             key={item.rank}
-            className={`podium-card ${item.rank === 1 ? "first" : ""}`}
+            className={`podium-card ${item.rank === 1 ? "first" : ""} ${item.isMe ? "me" : ""}`}
           >
             <div>
               <div className="podium-top">
@@ -146,7 +154,7 @@ function Ranking() {
       {/* 4~7위 리스트 */}
       <ul className="ranking-list" aria-label="4위 이하 랭킹">
         {restList.map((item) => (
-          <li key={item.rank} className="ranking-row">
+          <li key={item.rank} className={`ranking-row ${item.isMe ? "me" : ""}`}>
             <span className="row-rank">{formatRank(item.rank)}</span>
             <span className="row-handle">@{item.handle}</span>
             <span className="row-exp">{item.exp.toLocaleString()} EXP</span>

@@ -94,6 +94,15 @@
   box-shadow: 0 0 24px rgba(59, 255, 119, 0.08);
 }
 
+.podium-card.me {
+  border-color: var(--cg-green, #3bff77);
+  background: #131c16;
+}
+
+.podium-card.me .podium-handle {
+  color: var(--cg-green, #3bff77);
+}
+
 .podium-top {
   display: flex;
   justify-content: space-between;
