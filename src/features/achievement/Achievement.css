@@ -1,3 +1,4 @@
+@import "../../shared/components/tokens.css";
 
 .ach {
   width: 100%;
@@ -24,6 +25,42 @@
   font-size: 14px;
   color: var(--cg-green);
 }
+
+/* 모은 알 줄 */
+.ach-eggs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.ach-eggs-label {
+  margin-right: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--cg-sub);
+}
+.ach-egg {
+  padding: 5px 10px;
+  border: 1px dashed var(--cg-line);
+  border-radius: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--cg-muted);
+}
+.ach-egg.owned {
+  border-style: solid;
+  border-color: var(--cg-green);
+  color: var(--cg-green);
+}
+
+/* 업적 카드의 보상 줄 */
+.ach-reward {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--cg-sub);
+}
+.ach-reward.owned { color: var(--cg-green); }
 
 /* 3칸 x 3줄 카드 */
 .ach-grid {
@@ -217,4 +254,20 @@
 .ach-modal-buttons button {
   flex: 1;
   height: 44px;
+}
+
+/* 레전드 달성 팝업 (GraduateModal) */
+.grad-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--cg-text);
+}
+.grad-notice {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--cg-green);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--cg-green);
 }

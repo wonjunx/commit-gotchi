@@ -82,24 +82,13 @@ export default function AchievementsView() {
       <header className="ach-header">
         <div>
           <h2 className="ach-title">업적</h2>
-          <p className="ach-sub">조건을 채우면 배지와 보상을 받아요.</p>
         </div>
         <span className="ach-count">
           {doneCount} / {results.length} 달성
         </span>
       </header>
 
-      {/* 모은 알: 가진 건 초록, 아직 없는 건 LOCKED */}
-      <div className="ach-eggs">
-        <span className="ach-eggs-label">
-          MY EGGS · {eggs.length} / {PET_TYPES.length}
-        </span>
-        {PET_TYPES.map((t) => (
-          <span key={t.id} className={`ach-egg ${eggs.includes(t.id) ? "owned" : ""}`}>
-            {eggs.includes(t.id) ? t.language : `${t.language} · LOCKED`}
-          </span>
-        ))}
-      </div>
+     
 
       <ul className="ach-grid">
         {results.map((r) => (
