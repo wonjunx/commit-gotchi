@@ -3,8 +3,8 @@ import { useState } from "react";
 import { TodoCard } from "../features/todo";
 import { GithubCalendar, GithubStatus } from "../features/github";
 import { getActivity, recordActivity } from "../features/todo/activity";
-import { usePet, PetCard } from "../features/pet";
-import { DdaySection } from "../features/achievement";
+import { usePet, PetCard, PetTabs } from "../features/pet";
+import { DdaySection, GraduateModal } from "../features/achievement";
 import "./Home.css";
 
 function Home() {
@@ -39,6 +39,7 @@ function Home() {
 
       <div className="home-right">
         <div className="home-pet-card">
+          <PetTabs />
           <PetCard />
           <div className="home-status-slot">
             <GithubStatus
@@ -51,6 +52,7 @@ function Home() {
           </div>
         </div>
       </div>
+         <GraduateModal />
     </div>
   );
 }

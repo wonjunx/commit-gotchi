@@ -40,7 +40,6 @@ function Header({ activeTab, setActiveTab }) {
 
   const tabs = [
     { id: 'home', label: 'HOME' },
-    { id: 'petbook', label: 'PET BOOK' },
     { id: 'achievements', label: 'ACHIEVEMENTS' },
     { id: 'ranking', label: 'RANKING' }
   ];
