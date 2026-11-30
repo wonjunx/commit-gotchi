@@ -1,4 +1,5 @@
 import React from "react";
+import { useState } from "react";
 import { TodoCard } from "../features/todo";
 import { GithubCalendar, GithubStatus } from "../features/github";
 import { getActivity, recordActivity } from "../features/todo/activity";
@@ -7,6 +8,7 @@ import { DdaySection } from "../features/achievement";
 import "./Home.css";
 
 function Home() {
+  const [pickedDate, setPickedDate] = useState(null);
   const user = JSON.parse(localStorage.getItem("commitgotchi_user") || "{}");
   const githubId = user.githubId || "";
 
@@ -24,14 +26,15 @@ function Home() {
             key={`cal-${githubId}`}
             githubId={githubId}
             getActivity={getActivity}
+            pickedDate={pickedDate}
+            onSelectDate={setPickedDate}
           />
         </div>
         <div className="home-dday-slot">
           <DdaySection />
         </div>
         <div className="home-todo-slot">
-          <TodoCard />
-        </div>
+<TodoCard selectedDate={pickedDate} onSelectDate={setPickedDate} />        </div>
       </div>
 
       <div className="home-right">

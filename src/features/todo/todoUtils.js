@@ -4,7 +4,7 @@
 /* 날짜는 한주성의 todayKey 사용*/
 
 // /* const getToday = () => {
-//     const now = new Date(); /* 지금 이 순간 날짜 및 시간 담은 객체 생성*/ 
+//     const now = new Date(); /* 지금 이 순간 날짜 및 시간 담은 객체 생성*/
 //     const year = now.getFullYear(); /*연도만 꺼내기*/
 //     /* 자바 스크립트는 월을 0부터 세서 1더해주기 */
 //     /* padStart 같은 경우 두자리가 될 때까지 앞에 0을 채움 */
@@ -17,19 +17,19 @@
 import {todayKey} from "../../shared/lib/date";
 
 /*새로운 일 하나 만들어주는 함수 */
-export const createTodo = (title) => ({
+export const createTodo = (title, date = todayKey()) => ({
     todoId: Date.now(),
     title: title.trim(), /* 앞뒤 공백 지우기 */
     completed: false,
-    date: todayKey(),
+    date,
     rewarded: false,
 });
 
 /*addTodo */
-export const addTodo = (todos, title) => {
+export const addTodo = (todos, title, date) => {
     /*빈값 막기 */
     if (!title || title.trim() === "") return todos;
-    return [...todos, createTodo(title)];
+    return [...todos, createTodo(title, date)];
 };
 
 /*deleteTodo */
@@ -39,20 +39,20 @@ export const deleteTodo = (todos, todoId) =>
     todos.filter((todo) => todo.todoId !== todoId);
 
 /* toggleTodo (할일 완료 여부 확인) */
-export const toggleTodo = (todos, todoId) => 
+export const toggleTodo = (todos, todoId) =>
     todos.map((todo) =>
         todo.todoId === todoId ? {...todo, completed: !todo.completed} : todo
     );
 
     /*updateTodo*/
-    export const updateTodo = (todos, todoId, newTitle) => {
+    export const updateTodo = (todos, todoId, newTitle, newDate) => {
         if (!newTitle || newTitle.trim()==="") return todos;
         return todos.map((todo) =>
-        todo.todoId === todoId ? {...todo, title: newTitle.trim()} : todo);
+        todo.todoId === todoId ? {...todo, title: newTitle.trim(), date: newDate || todo.date} : todo);
     };
 
     /*countCompleted*/
-    export const countCompleted = (todos) => 
+    export const countCompleted = (todos) =>
         todos.filter((todo) => todo.completed).length;
 
     /* exp 연동 이후 추가 */
@@ -70,3 +70,8 @@ export const toggleTodo = (todos, todoId) =>
     /*전부 완료했는지 확인 */
     export const isAllCompleted = (todos) =>
         todos.length > 0 &&countCompleted(todos) ===todos.length;
+
+    export const getUpcomingTodos = (todos, today) =>
+        todos
+            .filter((todo) => todo.date > today)
+            .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));

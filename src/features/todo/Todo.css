@@ -1,11 +1,3 @@
-/* =========================================================
- * Todo.css
- * 경로: src/features/todo/Todo.css
- * 담당: 이윤경
- *
- * - 색은 정원준 tokens.css 의 --cg-* 변수 사용
- * - 위치·바깥 크기는 HOME 레이아웃이 결정 (여기선 카드 안쪽만)
- * ========================================================= */
 
 .todo-card {
   width: 100%;
@@ -26,6 +18,25 @@
   align-items: center;
   margin-bottom: 4px;
 }
+
+.todo-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* "예정 3" / "← 오늘" 전환 버튼 */
+.todo-upcoming-btn {
+  padding: 3px 8px;
+  background: none;
+  border: 1px solid var(--cg-line);
+  border-radius: 4px;
+  color: var(--cg-sub);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+.todo-upcoming-btn:hover { border-color: var(--cg-green); color: var(--cg-green); }
 
 .todo-heading {
   margin: 0;
@@ -86,7 +97,16 @@
 }
 
 .todo-item:hover { background: rgba(59, 255, 119, 0.12); }  /* 초록 살짝 (hover 토큰 없음) */
-.todo-item:hover .todo-actions { opacity: 1; }
+.todo-item:hover /* 미리 등록한 할 일: 날짜 표시 + 체크 불가 */
+.todo-date-label {
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--cg-green);
+}
+.todo-item.locked .todo-check input { opacity: 0.3; cursor: not-allowed; }
+
+.todo-actions { opacity: 1; }
 
 .todo-check {
   display: flex;
@@ -103,8 +123,10 @@
   text-overflow: ellipsis;
 }
 
-.todo-item.checked .todo-check,
+/* 완료한 할 일: 체크 고정 (다시 못 풂) */
+/* 완료한 할 일: 체크·수정·삭제 모두 고정 → hover 초록 배경도 끔 */
 .todo-item.checked:hover { background: var(--cg-field); }
+.todo-item.checked .todo-check,
 .todo-item.checked .todo-check input { cursor: default; }
 
 .todo-item.checked .todo-title {
@@ -131,6 +153,15 @@
   line-height: 1;
   color: var(--cg-card);
 }
+
+/* 미리 등록한 할 일: 날짜 표시 + 체크 불가 */
+.todo-date-label {
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--cg-green);
+}
+.todo-item.locked .todo-check input { opacity: 0.3; cursor: not-allowed; }
 
 .todo-actions {
   display: flex;
@@ -204,7 +235,71 @@
   color: var(--cg-text);
 }
 
-.modal-field { margin-bottom: 42px; }
+.modal-field { margin-bottom: 16px; }
+
+/* 오늘의 문제 (추가 모달) */
+.modal-problem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -12px 0 16px;
+  padding: 10px 12px;
+  background: var(--cg-field);
+  border: 1px dashed var(--cg-line);
+  border-radius: 4px;
+  font-size: 13px;
+}
+.modal-problem-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cg-green);
+}
+.modal-problem-title { flex: 1; color: var(--cg-text); }
+.modal-problem-link {
+  color: var(--cg-sub);
+  font-size: 12px;
+  text-decoration: none;
+}
+.modal-problem-link:hover { color: var(--cg-green); }
+.modal-problem-add {
+  padding: 4px 8px;
+  background: none;
+  border: 1px solid var(--cg-green);
+  border-radius: 4px;
+  color: var(--cg-green);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* 날짜 칸 */
+.modal-date-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.modal-date-label {
+  font-size: 12px;
+  color: var(--cg-sub);
+}
+.modal-date {
+  padding: 10px 12px;
+  background: var(--cg-field);
+  border: 1px solid var(--cg-line);
+  border-radius: 4px;
+  color: var(--cg-text);
+  font-size: 14px;
+  outline: none;
+  color-scheme: dark;     /* 달력 팝업 어둡게 */
+}
+.modal-date:focus { border-color: var(--cg-green); }
+.modal-date-hint {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--cg-green);
+}
 
 .modal-buttons {
   display: flex;
