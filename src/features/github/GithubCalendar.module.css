@@ -38,8 +38,11 @@
 .isToday { border: 2px solid var(--g); }
 .selected { outline: 1px solid var(--g); outline-offset: 1px; }
 
+/* 위치(top/left/right/bottom)는 JSX에서 마우스 올린 칸 기준으로 style로 넣음 
+   (예전: left 50% / top 50% / translate로 항상 가운데) */
 .popover {
-  position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%;
+  position: absolute; z-index: 5;
+  pointer-events: none;   /* 마우스가 팝오버에 가려도 아래 칸에 계속 올릴 수 있게 */
   min-width: 220px; padding: 16px 20px; background: #121a15; border: 1px solid #2a3a30; border-radius: 4px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); animation: pop 0.2s ease-out;
 }

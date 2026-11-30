@@ -11,6 +11,7 @@ const STATUS_LABEL = { commit: 'Commit', nocommit: 'No Commit', today: 'Today', 
 export default function GithubCalendar({ githubId, getActivity }) {
   const cal = useGithubCalendar(githubId, { getActivity });
   const [selected, setSelected] = useState(null); // 선택한 칸
+  const [popPos, setPopPos] = useState(null);     // 팝오버 위치 (누른 칸 기준) 
 
   // 바깥 클릭 · Esc 로 팝오버 닫기
   useEffect(() => {
@@ -23,6 +24,25 @@ export default function GithubCalendar({ githubId, getActivity }) {
   }, [selected]);
 
   const move = (fn) => { setSelected(null); fn(); };
+
+  // 마우스를 올린 칸 바로 아래(또는 위)에 팝오버 띄우기 — 수정: 이윤경
+  // - 칸의 위치(offsetLeft/Top)는 .grid 기준 (grid가 position: relative)
+  // - 오른쪽 3칸(목·금·토)이면 칸 오른쪽 끝에 맞춰서 → 캘린더 밖으로 안 나감
+  // - 아래쪽 줄이면 칸 위로 → 캘린더 아래로 안 넘침
+  const GAP = 6;
+  const openPopover = (e, c, col) => {
+    const cell = e.currentTarget;
+    const grid = cell.offsetParent;
+    const pos = {};
+    if (col >= 4) pos.right = grid.clientWidth - (cell.offsetLeft + cell.offsetWidth);
+    else pos.left = cell.offsetLeft;
+    const isLowerHalf = cell.offsetTop + cell.offsetHeight / 2 > grid.clientHeight / 2;
+    if (isLowerHalf) pos.bottom = grid.clientHeight - cell.offsetTop + GAP;
+    else pos.top = cell.offsetTop + cell.offsetHeight + GAP;
+    setPopPos(pos);
+    setSelected(c);
+  };
+  const closePopover = () => setSelected(null);
   const pop = selected && formatPopover(selected, getActivity?.(selected.date));
 
   return (
@@ -55,7 +75,12 @@ export default function GithubCalendar({ githubId, getActivity }) {
               type="button"
               className={`${s.cell} ${s[c.status]} ${c.isToday ? s.isToday : ''} ${selected?.date === c.date ? s.selected : ''}`}
               disabled={c.status === 'future'}
-              onClick={() => setSelected(selected?.date === c.date ? null : c)}
+              /* 마우스 올리면 열기, 벗어나면 닫기 (Tab 이동·터치도 지원) — 수정: 이윤경 */
+              onMouseEnter={(e) => openPopover(e, c, i % 7)}
+              onMouseLeave={closePopover}
+              onFocus={(e) => openPopover(e, c, i % 7)}
+              onBlur={closePopover}
+              onClick={(e) => openPopover(e, c, i % 7)}
               aria-label={`${c.date} ${STATUS_LABEL[c.status]}${c.commits ? ` ${c.commits} commits` : ''}`}
             >
               <span className={s.day}>{c.day}</span>
@@ -67,7 +92,7 @@ export default function GithubCalendar({ githubId, getActivity }) {
         )}
 
         {pop && (
-          <div className={s.popover} role="dialog" aria-label={`${pop.title} 상세`}>
+          <div className={s.popover} style={popPos || undefined} role="dialog" aria-label={`${pop.title} 상세`}>
             <p className={s.popTitle}>{pop.title}</p>
             <dl className={s.popList}>
               <dt>TODAY&apos;S COMMIT</dt><dd>{pop.commit}</dd>
