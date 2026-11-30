@@ -5,14 +5,19 @@ import { usePet } from '../usePet.js'
 import PetSprite from '../PetSprite.jsx'
 import PetInfo from './PetInfo.jsx'
 import s from './PetBook.module.css'
+import { loadData, STORAGE_KEYS } from '../../../shared/lib/storage'
 
 const STAGE_KO = { egg: '알', baby: '아기', growth: '성장기', legend: '최종 진화' }
+const BOOK_STAGES = ['shell', ...STAGES.map((x) => x.id)]
+const BOOK_LABEL = { shell: 'EGG', egg: 'HATCH', baby: 'BABY', growth: 'GROWTH', legend: 'LEGEND' }
 
-function lockHint(type, stage, pet) {
+function lockHint(type, stage, pet, eggs) {
   if (pet && type === pet.type) {
     const lv = STAGES.find((x) => x.id === stage)?.minLevel
     return `Lv.${lv} 달성 시`
   }
+  if (stage === 'shell') return '업적으로 얻을 수 있어요'
+  if (eggs.includes(type)) return '부화하면 열려요'
   return '새 알을 얻으면 열려요'
 }
 
@@ -25,9 +30,11 @@ export default function PetBook() {
   if (detail && pet) return <PetInfo onBack={() => setDetail(false)} />
 
   const types = filter === 'all' ? PET_TYPES.map((t) => t.id) : [filter]
-  const cards = types.flatMap((type) => STAGES.map((st) => ({ type, stage: st.id })))
-  const total = PET_TYPES.length * STAGES.length
+  const cards = types.flatMap((type) => BOOK_STAGES.map((stage) => ({ type, stage })))
+  const total = PET_TYPES.length * BOOK_STAGES.length
   const owned = pet ? Object.keys(pet.stageDates ?? {}).length : 0
+  const eggs = (loadData(STORAGE_KEYS.COLLECTION, {}).eggs || []).filter((t) => t !== pet?.type)
+  const collected = owned + (pet ? 1 : 0) + eggs.length
 
   return (
     <div className={s.page}>
@@ -42,7 +49,7 @@ export default function PetBook() {
               {f.label}
             </button>
           ))}
-          <span className={s.count}><b>{owned}</b> / {total} 수집</span>
+          <span className={s.count}><b>{collected}</b> / {total} 수집</span>
         </div>
       </div>
 
@@ -50,14 +57,27 @@ export default function PetBook() {
         {cards.map(({ type, stage }) => {
           const date = pet?.type === type ? pet.stageDates?.[stage] : null
           const key = `${type}-${stage}`
-          const label = `${TYPE_INFO[type].label} · ${STAGES.find((x) => x.id === stage).label}`
+          const label = `${TYPE_INFO[type].label} · ${BOOK_LABEL[stage]}`
+          if (stage === 'shell' && (pet?.type === type || eggs.includes(type))) {
+            const eggDate = pet?.type === type ? pet.stageDates?.egg : null
+            return (
+              <div key={key} className={s.card}>
+                <span className={s.art}><PetSprite type={type} stage="shell" size={6} animate={false} title={`${TYPE_INFO[type].label} 알`} /></span>
+                <span className={s.name}>{TYPE_INFO[type].label} 알</span>
+                <span className={s.meta}>{label}</span>
+                {eggDate
+                  ? <span className={s.date}>획득 {eggDate.slice(5).replace('-', '/')}</span>
+                  : <span className={s.hint}>업적 보상 · 부화 대기</span>}
+              </div>
+            )
+          }
           if (!date) {
             return (
               <div key={key} className={`${s.card} ${s.locked}`}>
                 <span className={s.art}><PetSprite type={type} stage={stage} locked size={6} /></span>
                 <span className={s.name}>???</span>
                 <span className={s.meta}>{label}</span>
-                <span className={s.hint}>{lockHint(type, stage, pet)}</span>
+                <span className={s.hint}>{lockHint(type, stage, pet, eggs)}</span>
               </div>
             )
           }
