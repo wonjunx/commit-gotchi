@@ -9,6 +9,8 @@ export const STORAGE_KEYS = {
     GITHUB_CACHE:"commitgotchi_github_cache",
     ACHIEVEMENTS:"commitgotchi_achievements",
     DDAY:"commitgotchi_dday",
+    COLLECTION:"commitgotchi_collection",
+    QUIZ:"commitgotchi_quiz",
 };
 
 /*local storage는 문자열만 가능해서 JSON.stringfy로 변환 */

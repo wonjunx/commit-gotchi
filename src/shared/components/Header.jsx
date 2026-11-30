@@ -41,6 +41,7 @@ function Header({ activeTab, setActiveTab }) {
   const tabs = [
     { id: 'home', label: 'HOME' },
     { id: 'achievements', label: 'ACHIEVEMENTS' },
+    {id: 'quiz', label: 'QUIZ' },
     { id: 'ranking', label: 'RANKING' }
   ];
 

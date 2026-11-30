@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import PetBook from "./pages/PetBook";
 import Achievements from "./pages/Achievements";
 import Ranking from "./pages/Ranking";
+import Quiz from "./pages/Quiz";
 import Settings from "./pages/Settings";
 import Onboarding from "./pages/Onboarding";
 import { PetProvider } from "./features/pet";
@@ -38,6 +39,8 @@ function App() {
         return <Achievements />;
       case "ranking":
         return <Ranking />;
+      case "quiz":
+        return <Quiz />;
       case "settings":
         return <Settings />;
       default:
